@@ -12,13 +12,26 @@
 # DCC port ranges must be unique per bot — both on the host (ports: mapping)
 # and in each bot's dcc.port_range config. If a bot doesn't need DCC, drop its
 # ports: block and set dcc.enabled=false in its config.
+#
+# Each bot runs the bundled dist/index.js (built into the image) with plain
+# node, not the `tsx` CLI, which keeps a wrapper process and an esbuild service
+# alive next to the bot. The bot installs its own SIGTERM/SIGINT handlers, so
+# `docker stop` stays graceful with node as PID 1. Keep flags in step with the
+# Dockerfile CMD (see it for the source-map toggle).
 
 services:
   hexbot-libera-chanbot:
     build: .
     container_name: hexbot-libera-chanbot
     env_file: config/libera/chanbot.env
-    command: ['node_modules/.bin/tsx', 'src/index.ts', '--config=config/libera/chanbot.json']
+    command:
+      [
+        'node',
+        '--optimize-for-size',
+        '--max-semi-space-size=1',
+        'dist/index.js',
+        '--config=config/libera/chanbot.json',
+      ]
     ports:
       - '49152-49171:49152-49171'
     volumes:
@@ -27,13 +40,11 @@ services:
       - ./data:/app/data
     restart: unless-stopped
     healthcheck:
-      test:
-        [
-          'CMD',
-          'sh',
-          '-c',
-          '[ -f /tmp/.hexbot-connected ] && [ $$(( $$(date +%s) - $$(stat -c %Y /tmp/.hexbot-connected) )) -lt 120 ]',
-        ]
+      # `-connected` is a presence signal, not a heartbeat: touched once on
+      # bot:connected, removed on bot:disconnected. Check existence only — a
+      # freshness window would go stale ~120s after connect on a stable link
+      # (the file's mtime never advances) and falsely report unhealthy.
+      test: ['CMD', 'sh', '-c', '[ -f /tmp/.hexbot-connected ]']
       interval: 30s
       timeout: 5s
       retries: 3
@@ -43,7 +54,14 @@ services:
     build: .
     container_name: hexbot-rizon-enforcer
     env_file: config/rizon/enforcer.env
-    command: ['node_modules/.bin/tsx', 'src/index.ts', '--config=config/rizon/enforcer.json']
+    command:
+      [
+        'node',
+        '--optimize-for-size',
+        '--max-semi-space-size=1',
+        'dist/index.js',
+        '--config=config/rizon/enforcer.json',
+      ]
     ports:
       - '49172-49191:49172-49191'
     volumes:
@@ -52,13 +70,11 @@ services:
       - ./data:/app/data
     restart: unless-stopped
     healthcheck:
-      test:
-        [
-          'CMD',
-          'sh',
-          '-c',
-          '[ -f /tmp/.hexbot-connected ] && [ $$(( $$(date +%s) - $$(stat -c %Y /tmp/.hexbot-connected) )) -lt 120 ]',
-        ]
+      # `-connected` is a presence signal, not a heartbeat: touched once on
+      # bot:connected, removed on bot:disconnected. Check existence only — a
+      # freshness window would go stale ~120s after connect on a stable link
+      # (the file's mtime never advances) and falsely report unhealthy.
+      test: ['CMD', 'sh', '-c', '[ -f /tmp/.hexbot-connected ]']
       interval: 30s
       timeout: 5s
       retries: 3

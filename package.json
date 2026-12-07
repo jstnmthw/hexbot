@@ -11,7 +11,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "build": "tsc",
+    "build": "tsup src/index.ts --format esm --target node24 --sourcemap --clean",
     "typecheck": "tsc --noEmit",
     "check": "pnpm build:plugins && tsc --noEmit && eslint . && vitest run",
     "format": "prettier --write .",

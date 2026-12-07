@@ -195,7 +195,7 @@ docker compose logs -f
 
 Plugins and config live on the host filesystem via bind mounts. Edit a plugin file and run `.reload <name>` in IRC to pick up changes — no rebuild needed.
 
-For non-Docker production use, `pnpm start` runs the bot directly via `tsx`.
+For non-Docker production use, `pnpm start` runs the bot directly via `tsx`. For a lighter footprint, `pnpm build` bundles `src/` into `dist/index.js`, and `node --env-file-if-exists=config/bot.env dist/index.js` runs it without tsx, as the Docker image does. Rebuild after pulling changes.
 
 ### Healthcheck signals
 
