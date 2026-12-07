@@ -3483,10 +3483,12 @@ describe('chanmod plugin — account-tag auto-op fast path', () => {
     }
   });
 
-  it('gates +h auto-halfop via verifyUser when require_acc_for includes +h', async () => {
+  // require_acc_for takes bot flags, and there is no `h` bot flag: core
+  // drops a `+h` entry at startup. The auto-halfop gate must not need one.
+  it('hard-gates +h auto-halfop via verifyUser with an empty require_acc_for', async () => {
     const freshBot = createMockBot({ botNick: 'hexbot' });
     try {
-      freshBot.pluginLoader.getBotConfig().identity.require_acc_for = ['+h'];
+      freshBot.pluginLoader.getBotConfig().identity.require_acc_for = [];
       await freshBot.pluginLoader.load(
         PLUGIN_PATH,
         makeChanmodPluginOverrides({

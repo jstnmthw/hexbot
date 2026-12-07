@@ -89,7 +89,13 @@ Auto-voice still works if the user also has an explicit `+v` flag (`n` does not 
 
 > **Eggdrop difference:** Eggdrop's `+d` is punitive — it actively deops users and prevents all opping. HexBot's `+d` only suppresses automatic modes; the user can still op themselves via commands.
 
-If the bot configuration includes `identity.require_acc_for` containing `+o`, `+h`, or `+v`, chanmod will verify the user with NickServ before applying the mode. If verification fails, the user is silently skipped (or notified if `notify_on_fail` is true).
+Every automatic `+o`, `+h`, or `+v` grant passes an identity check first:
+
+1. An IRCv3 account tag matching a `$a:<account>` pattern on the user's record is enough on its own.
+2. Otherwise, when NickServ is available, the user must be identified, by account tag or by a NickServ check when the join carried no account data. If not, the user is skipped (or notified if `notify_on_fail` is true).
+3. The user's best matching hostmask must also be specific enough to trust; broad masks like `nick!*@*` are refused. Tighten the mask or add a `$a:` pattern.
+
+This check does not depend on `identity.require_acc_for`: the join handler has no flag requirement, so the dispatcher's verification gate never applies to it. `require_acc_for` governs the flag-gated commands instead (`!op`, `!kick`, `!ban` and the rest are bound to `+o`). It takes bot flags (`n`, `m`, `o`, `v`), not channel modes, so there is no `+h` entry.
 
 ## Mode enforcement
 

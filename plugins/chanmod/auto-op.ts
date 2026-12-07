@@ -7,9 +7,6 @@ import type { ProtectionChain } from './protection-backend';
 import { toBackendAccess } from './protection-backend';
 import type { ChanmodConfig, SharedState } from './state';
 
-/** Flags that must go through the hard-gate verification inside grantMode. */
-const GRANT_FLAGS = ['+o', '+h', '+v'] as const;
-
 /**
  * Specificity floor for auto-op on services-free networks. Mirrors
  * `WEAK_HOSTMASK_THRESHOLD` in `src/core/permissions.ts` — a stored
@@ -362,44 +359,6 @@ async function reconcileUserInChannel(
 }
 
 /**
- * Audit-defense-in-depth: log a loud `[security]` warning if auto-op is
- * enabled (globally or per-channel via chanset) but `require_acc_for`
- * does not include the grant flags. The hard gate inside `grantMode()`
- * neutralises the attack — this warning exists so operators SEE the
- * misconfig and fix the config layer too, instead of silently relying
- * on the in-code gate.
- */
-function warnAutoOpMisconfig(api: PluginAPI, config: ChanmodConfig): void {
-  // Auto-op is a per-channel setting; treat it as "enabled" for warning
-  // purposes when the default is true OR any configured channel has it
-  // explicitly set. (The channelSettings layer doesn't expose a "scan
-  // all" API to plugins, so we settle for the default + the configured
-  // startup channels here — good enough for a misconfig warning.)
-  let anyAutoOpEnabled = config.auto_op;
-  if (!anyAutoOpEnabled) {
-    for (const ch of api.botConfig.irc.channels) {
-      if (api.channelSettings.getFlag(ch, 'auto_op')) {
-        anyAutoOpEnabled = true;
-        break;
-      }
-    }
-  }
-  if (!anyAutoOpEnabled) return;
-
-  const requireAccFor = api.botConfig.identity.require_acc_for ?? [];
-  const missing = GRANT_FLAGS.filter((f) => !requireAccFor.includes(f));
-  if (missing.length === 0) return;
-
-  api.warn(
-    `[security] auto-op is enabled but require_acc_for is missing ${missing.join(', ')}. ` +
-      `The grantMode() hard gate still requires NickServ verification for prefix-mode grants, ` +
-      `but operators should add these flags to identity.require_acc_for in bot.json for ` +
-      `defense in depth (the dispatcher gate blocks unverified ops from ever reaching the ` +
-      `handler; the grantMode gate is the second layer). See docs/SECURITY.md §3.2.`,
-  );
-}
-
-/**
  * Register auto-op binds and reconciler hooks. Returns a no-op teardown:
  * the binds and `api.on*` listeners registered here are reaped by the
  * plugin loader. The `chain`/`probeState` parameters are wired to the
@@ -414,8 +373,6 @@ export function setupAutoOp(
   chain?: ProtectionChain,
   probeState?: ProbeState,
 ): () => void {
-  warnAutoOpMisconfig(api, config);
-
   api.bind('join', '-', '*', async (ctx) => {
     const { nick, channel } = ctx;
 
