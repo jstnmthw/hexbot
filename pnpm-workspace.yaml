@@ -1,4 +1,8 @@
 onlyBuiltDependencies:
-  - better-sqlite3
   - core-js
   - esbuild
+# better-sqlite3 ships N-API prebuilds (glibc and musl) and has no install
+# script, but its binding.gyp makes pnpm run an implicit `node-gyp rebuild`
+# unless it is listed here.
+ignoredBuiltDependencies:
+  - better-sqlite3

@@ -2,13 +2,12 @@ FROM node:24-alpine
 
 WORKDIR /app
 
-# Install build tools for native addons (better-sqlite3)
-RUN apk add --no-cache python3 make g++
 RUN corepack enable
 
-# Install dependencies
+# Install dependencies. No compiler toolchain: better-sqlite3 ships a musl
+# prebuild, and nothing else here has a native build step.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts && pnpm rebuild better-sqlite3
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # Copy source, scripts, and plugin code
 COPY tsconfig.json ./
