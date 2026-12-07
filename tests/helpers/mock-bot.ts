@@ -47,7 +47,7 @@ export interface MockBot {
   pluginLoader: PluginLoader;
   botConfig: BotConfig;
   logger: Logger;
-  /** Detach every wired module and close the database. Call from `afterEach`. */
+  /** Unload plugins, detach every wired module, and close the database. Call from `afterEach`. */
   cleanup(): void;
 }
 
@@ -191,6 +191,14 @@ export function createMockBot(options?: { botNick?: string; currentNick?: string
     botConfig,
     logger,
     cleanup() {
+      // Tear plugins down before closing the DB, as Bot.shutdown() does.
+      // Plugins loaded in a `beforeAll` arm real timers (fake timers are
+      // per-test); left running, they fire after db.close() and surface as
+      // an unhandled error in whichever test runs next. A sync teardown
+      // finishes inside unload()'s synchronous prefix, so it lands first.
+      for (const { name } of pluginLoader.list().reverse()) {
+        pluginLoader.unload(name).catch(() => undefined);
+      }
       services.detach();
       channelState.detach();
       bridge.detach();
