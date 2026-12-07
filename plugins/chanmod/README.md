@@ -6,19 +6,19 @@ Channel operator tools: auto-op/halfop/voice on join, mode enforcement, timed ba
 
 All commands require the caller to have `+o` (op) flag in the channel.
 
-| Command     | Usage                      | Description                              |
-| ----------- | -------------------------- | ---------------------------------------- | ----------------------------------------------- |
-| `!op`       | `!op [nick]`               | Op a nick (or yourself if omitted)       |
-| `!deop`     | `!deop [nick]`             | Deop a nick (or yourself if omitted)     |
-| `!halfop`   | `!halfop [nick]`           | Halfop a nick (or yourself if omitted)   |
-| `!dehalfop` | `!dehalfop [nick]`         | Dehalfop a nick (or yourself if omitted) |
-| `!voice`    | `!voice [nick]`            | Voice a nick (or yourself if omitted)    |
-| `!devoice`  | `!devoice [nick]`          | Devoice a nick (or yourself if omitted)  |
-| `!kick`     | `!kick <nick> [reason]`    | Kick a nick with an optional reason      |
-| `!ban`      | `!ban <nick                | mask> [minutes]`                         | Ban a nick or explicit mask, optionally timed   |
-| `!unban`    | `!unban <nick              | mask>`                                   | Remove a ban by nick (if present) or exact mask |
-| `!kickban`  | `!kickban <nick> [reason]` | Ban and kick in one step                 |
-| `!bans`     | `!bans [channel]`          | List tracked bans and their expiry       |
+| Command     | Usage                           | Description                                     |
+| ----------- | ------------------------------- | ----------------------------------------------- |
+| `!op`       | `!op [nick]`                    | Op a nick (or yourself if omitted)              |
+| `!deop`     | `!deop [nick]`                  | Deop a nick (or yourself if omitted)            |
+| `!halfop`   | `!halfop [nick]`                | Halfop a nick (or yourself if omitted)          |
+| `!dehalfop` | `!dehalfop [nick]`              | Dehalfop a nick (or yourself if omitted)        |
+| `!voice`    | `!voice [nick]`                 | Voice a nick (or yourself if omitted)           |
+| `!devoice`  | `!devoice [nick]`               | Devoice a nick (or yourself if omitted)         |
+| `!kick`     | `!kick <nick> [reason]`         | Kick a nick with an optional reason             |
+| `!ban`      | `!ban <nick \| mask> [minutes]` | Ban a nick or explicit mask, optionally timed   |
+| `!unban`    | `!unban <nick \| mask>`         | Remove a ban by nick (if present) or exact mask |
+| `!kickban`  | `!kickban <nick> [reason]`      | Ban and kick in one step                        |
+| `!bans`     | `!bans [channel]`               | List tracked bans and their expiry              |
 
 ## Per-channel settings (.chanset)
 

@@ -23,10 +23,7 @@ export const THREAT_CRITICAL = 3 as const;
  * "threat is at least Alert".
  */
 export type ThreatLevel =
-  | typeof THREAT_NORMAL
-  | typeof THREAT_ALERT
-  | typeof THREAT_ACTIVE
-  | typeof THREAT_CRITICAL;
+  typeof THREAT_NORMAL | typeof THREAT_ALERT | typeof THREAT_ACTIVE | typeof THREAT_CRITICAL;
 
 // ---------------------------------------------------------------------------
 // Threat event point values

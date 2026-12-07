@@ -810,9 +810,7 @@ When a plugin grows internal state that tests need to inspect or replace — lon
 export interface MyPlugin {
   init(api: PluginAPI): Promise<void>;
   teardown(): void;
-  _internals: {
-    /* test-only accessors */
-  };
+  _internals: {/* test-only accessors */};
 }
 
 export function createMyPlugin(): MyPlugin {

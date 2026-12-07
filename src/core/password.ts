@@ -72,8 +72,7 @@ export async function hashPassword(plaintext: string): Promise<string> {
  * problem via `result.reason`.
  */
 export type VerifyPasswordResult =
-  | { ok: true }
-  | { ok: false; reason: 'mismatch' | 'malformed' | 'scrypt-error' };
+  { ok: true } | { ok: false; reason: 'mismatch' | 'malformed' | 'scrypt-error' };
 
 /**
  * Verify `plaintext` against a previously-stored hash string. Never throws
