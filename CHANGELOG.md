@@ -4,6 +4,22 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.7.2] - 2026-12-07 — Slimmer runtime and dependency refresh
+
+### Changed
+
+- **Docker image runs a bundled `dist/index.js`** with plain `node --optimize-for-size --max-semi-space-size=1` instead of `pnpm start`. `pnpm build` now bundles `src/` with tsup, so the running bot no longer keeps pnpm, the `tsx` wrapper, or tsx's esbuild service alive. Memory per bot dropped from about 78 MiB to 36 MiB in testing. The source map ships alongside the bundle; add `--enable-source-maps` for TypeScript stack traces.
+- **better-sqlite3 13.2.0** (SQLite 3.54.1). It ships N-API prebuilds for glibc and musl, so the image no longer installs `python3`, `make` and `g++` (683 MB → 406 MB), and installs no longer download a native binary. Its pnpm build is disabled via `ignoredBuiltDependencies`.
+- **Dependencies updated to clear all security advisories**, including zod 4.6.7, vite 8.4.1, vitest 4.1.12 and tsup 9. `pnpm audit` reports none.
+- **Multi-instance compose example** uses the bundled launch.
+
+### Fixed
+
+- **chanmod no longer warns that `require_acc_for` is missing `+h`.** The check compared channel modes against bot flags, so it could never be satisfied. Auto-op's identity gate always runs, whatever `require_acc_for` says; the chanmod README now describes it correctly.
+- **Multi-instance compose healthcheck** checks only that the connection marker exists. Its 120 s freshness window marked a stably connected bot unhealthy.
+- **chanmod command table in the README** escapes the `|` in the `!ban` and `!unban` usage cells, which split those rows on GitHub.
+- **Test fixture leak**: `MockBot.cleanup()` unloads plugins before closing the database, so a plugin timer can no longer fire into a closed DB under full-suite load.
+
 ## [0.7.1] - 2026-08-23 — Security audit remediation
 
 All critical, warning, and info findings from the 2026-08-23 security audit are fixed or explicitly dispositioned as accepted risk.
